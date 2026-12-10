@@ -18,7 +18,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/auth")
 public class LoginController {
-        @GetMapping("/api/auth/users/count")
+        @GetMapping("/users/count")
     public ResponseEntity<?> countStudents() {
         long count = userRepository.findAll().stream()
             .filter(u -> "STUDENT".equalsIgnoreCase(u.getRole()) && Boolean.TRUE.equals(u.getIsActive()))

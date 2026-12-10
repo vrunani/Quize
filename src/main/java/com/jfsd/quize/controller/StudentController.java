@@ -200,7 +200,17 @@ public class StudentController {
         if (!testOpt.isPresent())
             return ResponseEntity.badRequest().body("Test not found with exam code: " + request.getExamCode());
 
-        Long testId = testOpt.get().getId();
+        Test theTest = testOpt.get();
+        Long testId = theTest.getId();
+
+        // Server-side time limit (30 sec grace for slow network)
+        LocalDateTime nowT = LocalDateTime.now();
+        Submission curSub = subOpt.get();
+        if (curSub.getStartedAt() != null &&
+            nowT.isAfter(curSub.getStartedAt().plusMinutes(theTest.getDurationMinutes()).plusSeconds(30)))
+            return ResponseEntity.badRequest().body("Time is over. Answer not saved");
+        if (theTest.getEndTime() != null && nowT.isAfter(theTest.getEndTime().plusSeconds(30)))
+            return ResponseEntity.badRequest().body("Test has ended. Answer not saved");
 
         Optional<Answer> existing = answerRepository
             .findBySubmissionIdAndQuestionNumber(request.getSubmissionId(), request.getQuestionNumber());
@@ -217,17 +227,26 @@ public class StudentController {
             Optional<Question> qOpt = questionRepository
                 .findById(new Question.QuestionId(testId, request.getQuestionNumber()));
 
-            if (qOpt.isPresent()) {
-                Question q = qOpt.get();
-                if (q.getCorrectOption() != null &&
-                    q.getCorrectOption().equals(request.getSelectedOption())) {
-                    answer.setMarksAwarded(BigDecimal.valueOf(q.getMarks()));
-                } else {
-                    answer.setMarksAwarded(BigDecimal.ZERO);
-                }
-                answer.setStatus(AnswerStatus.AUTO);
+            if (!qOpt.isPresent())
+                return ResponseEntity.badRequest().body("Question not found: " + request.getQuestionNumber());
+
+            Question q = qOpt.get();
+            if (q.getCorrectOption() != null &&
+                q.getCorrectOption().equals(request.getSelectedOption())) {
+                answer.setMarksAwarded(BigDecimal.valueOf(q.getMarks()));
+            } else {
+                // wrong answer: apply negative marking (if any)
+                BigDecimal neg = theTest.getNegativeMarking() == null
+                    ? BigDecimal.ZERO : theTest.getNegativeMarking();
+                answer.setMarksAwarded(neg.negate());
             }
+            answer.setStatus(AnswerStatus.AUTO);
+
+        } else if (answer.getStatus() == AnswerStatus.CHECKED || answer.getStatus() == AnswerStatus.MANUAL) {
+            // teacher already graded: keep teacher's marks
         } else {
+            // option cleared or text answer: no marks until graded
+            answer.setMarksAwarded(BigDecimal.ZERO);
             answer.setStatus(AnswerStatus.PENDING);
         }
 
@@ -264,6 +283,8 @@ public class StudentController {
             .filter(a -> a.getMarksAwarded() != null)
             .map(Answer::getMarksAwarded)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (total.signum() < 0) total = BigDecimal.ZERO;
 
         submission.setStatus(SubmissionStatus.SUBMITTED);
         submission.setSubmittedAt(LocalDateTime.now());

@@ -33,11 +33,22 @@ public class QuestionController {
         if (!testOpt.isPresent())
             return ResponseEntity.badRequest().body("Test not found: " + req.getExamCode());
 
+        if (req.getQuestionText() == null || req.getQuestionText().isBlank())
+            return ResponseEntity.badRequest().body("Question text is required");
+        if (req.getQuestionType() == null)
+            return ResponseEntity.badRequest().body("Question type is required");
+        if (req.getMarks() <= 0)
+            return ResponseEntity.badRequest().body("Marks must be greater than 0");
+        if (req.getQuestionType() == Question.QuestionType.OBJECTIVE &&
+            (req.getCorrectOption() == null || req.getCorrectOption() < 1 || req.getCorrectOption() > 4))
+            return ResponseEntity.badRequest().body("Correct option must be 1 to 4");
+
         Long testId = testOpt.get().getId();
         Integer next = questionRepository.findMaxQuestionNumberByTestId(testId) + 1;
 
         Question q = mapToQuestion(new Question(), req, testId, next);
         questionRepository.save(q);
+        syncTotalMarks(testId);
         return ResponseEntity.ok("Question " + next + " added to exam: " + req.getExamCode());
     }
 
@@ -70,6 +81,7 @@ public class QuestionController {
         if (req.getMarks()         >  0)     q.setMarks(req.getMarks());
 
         questionRepository.save(q);
+        syncTotalMarks(testId);
         return ResponseEntity.ok("Question " + questionNumber + " of '" + examCode + "' updated");
     }
 
@@ -104,6 +116,7 @@ public class QuestionController {
             questionRepository.save(q);
         }
 
+        syncTotalMarks(testId);
         return ResponseEntity.ok("Question " + questionNumber + " deleted. Remaining re-numbered.");
     }
 
@@ -145,6 +158,16 @@ public class QuestionController {
         questions.forEach(q -> q.setCorrectOption(null));
 
         return ResponseEntity.ok(questions);
+    }
+
+    // Test total marks = sum of all question marks (always)
+    private void syncTotalMarks(Long testId) {
+        int sum = questionRepository.findByTestIdOrderByQuestionNumberAsc(testId)
+                .stream().mapToInt(x -> x.getMarks()).sum();
+        testRepository.findById(testId).ifPresent(t -> {
+            t.setTotalMarks(sum);
+            testRepository.save(t);
+        });
     }
 
     // ─────────────────────────────────────────────────────────────

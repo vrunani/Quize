@@ -197,7 +197,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .p-slot:hover{border-color:var(--purple-mid);color:var(--purple)}
 .p-slot.answered{background:var(--teal-pale);border-color:var(--teal);color:var(--teal-dark)}
 .p-slot.flagged{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
-.p-slot.flagged::after{content:'⚑';font-size:8px;margin-left:2px}
+.p-slot.flagged::after{content:'•';font-size:8px;margin-left:2px}
 .flag-btn{margin-top:18px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);background:#fff;color:var(--text-muted);font-size:12.5px;font-weight:600;cursor:pointer}
 .flag-btn.on{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
 .ld-flag{background:var(--amber-bg);border:1.5px solid var(--amber)}
@@ -296,7 +296,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 <div class="main">
 <div class="topbar">
   <div class="topbar-greeting">
-    <h1 id="topbarName">Hello, Student 👋</h1>
+    <h1 id="topbarName">Hello, Student</h1>
     <p id="topbarSub">Here's what's happening today</p>
   </div>
   <span class="tb-badge">Student</span>
@@ -318,7 +318,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 
   <!-- Active / Available Tests -->
   <div class="section-hd">
-    <div class="section-title">📋 Available Tests</div>
+    <div class="section-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Available Tests</div>
     <span class="badge-count" id="activeCount">0 tests</span>
   </div>
   <div class="scroll-row" id="activeTestsRow">
@@ -331,7 +331,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 
   <!-- Upcoming Tests -->
   <div class="section-hd" style="margin-top:26px">
-    <div class="section-title">🕐 Upcoming Tests</div>
+    <div class="section-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Upcoming Tests</div>
     <span class="badge-count" id="upcomingCount">0 tests</span>
   </div>
   <div class="scroll-row" id="upcomingTestsRow">
@@ -345,7 +345,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
   <!-- Performance Graph -->
   <div class="graph-panel">
     <div class="section-hd" style="margin-bottom:18px">
-      <div class="section-title">📊 My Performance</div>
+      <div class="section-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>My Performance</div>
     </div>
     <div class="chart-wrap" id="chartWrap">
       <div class="empty-state"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><h3>No results yet</h3><p>Complete tests to see your performance graph</p></div>
@@ -384,7 +384,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 ═══════════════════════════════ -->
 <div class="view" id="view-notifications">
   <div class="section-hd">
-    <div class="section-title">🔔 Notifications</div>
+    <div class="section-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div>
   </div>
   <div class="notif-panel" id="notifList">
     <div class="empty-state" style="padding:48px"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><h3>No notifications</h3><p>You're all caught up!</p></div>
@@ -400,7 +400,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 
   <!-- STEP 1: EXAM CODE -->
   <div style="background:#fff;border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0">
-    <button class="btn btn-secondary" onclick="closeExam()" style="padding:6px 14px;font-size:12px">✕ Cancel</button>
+    <button class="btn btn-secondary" onclick="closeExam()" style="padding:6px 14px;font-size:12px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Cancel</button>
     <span style="font-size:15px;font-weight:700;color:var(--purple-dark)">Enter Exam</span>
   </div>
   <div class="code-screen" id="codeScreen">
@@ -539,7 +539,7 @@ function initSession() {
   }
   // Set UI
   const name = currentUser.name || currentUser.id || 'Student';
-  document.getElementById('topbarName').textContent = `Hello, ${name} 👋`;
+  document.getElementById('topbarName').textContent = `Hello, ${name}`;
   document.getElementById('topbarSub').textContent = `${new Date().toLocaleDateString('en-IN', {weekday:'long',day:'numeric',month:'long'})}`;
   document.getElementById('avatarEl').textContent = name.charAt(0).toUpperCase();
 }
@@ -623,10 +623,10 @@ function buildTestCard(t, type) {
   const start = fmt(t.startTime);
   const end = fmt(t.endTime);
   const chipClass = type === 'active' ? 'chip-active' : 'chip-upcoming';
-  const chipLabel = type === 'active' ? '🟢 Live' : '🕐 Upcoming';
+  const chipLabel = type === 'active' ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px"></span>Live' : '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Upcoming';
   const cdLabel = type === 'active' ? 'Ends in' : 'Starts in';
   const btn = type === 'active'
-    ? `<button class="btn btn-start" onclick="openExam('${t.examCode}')">▶ Start Test</button>`
+    ? `<button class="btn btn-start" onclick="openExam('${t.examCode}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start Test</button>`
     : `<button class="btn btn-disabled" disabled>Not started</button>`;
 
   return `
@@ -923,10 +923,10 @@ function renderQuestion(idx) {
     <div class="q-progress">Question ${idx+1} of ${qs.length} &nbsp;·&nbsp; ${q.marks} mark${q.marks!==1?'s':''} &nbsp;·&nbsp; <span style="font-size:11px;background:${q.questionType==='OBJECTIVE'?'var(--teal-pale)':'var(--amber-bg)'};color:${q.questionType==='OBJECTIVE'?'var(--teal-dark)':'var(--amber)'};padding:2px 8px;border-radius:10px;font-weight:600">${q.questionType}</span></div>
     <div class="q-question-text">${esc(q.questionText)}</div>
     ${optHTML}
-    <button class="flag-btn ${examState.flags[qNum(idx)]?'on':''}" id="flagBtn" onclick="toggleFlag()">⚑ ${examState.flags[qNum(idx)]?'Marked for review':'Mark for review'}</button>`;
+    <button class="flag-btn ${examState.flags[qNum(idx)]?'on':''}" id="flagBtn" onclick="toggleFlag()"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>${examState.flags[qNum(idx)]?'Marked for review':'Mark for review'}</button>`;
 
   document.getElementById('prevBtn').disabled = idx === 0;
-  document.getElementById('saveNextBtn').textContent = isLast ? '✓ Save & Submit' : 'Save & Next →';
+  document.getElementById('saveNextBtn').textContent = isLast ? 'Save & Submit' : 'Save & Next →';
 }
 
 function selectOption(optNum) {
@@ -997,7 +997,7 @@ function toggleFlag() {
   document.getElementById('ps_' + examState.currentQ)?.classList.toggle('flagged', examState.flags[n]);
   const b = document.getElementById('flagBtn');
   b.classList.toggle('on', examState.flags[n]);
-  b.textContent = '⚑ ' + (examState.flags[n] ? 'Marked for review' : 'Mark for review');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' + (examState.flags[n] ? 'Marked for review' : 'Mark for review');
 }
 
 // Warn if the student switches tab or tries to close the page during the exam
@@ -1068,7 +1068,7 @@ async function submitTest(auto) {
     // Always show the "submitted" screen first
     document.getElementById('examBody').style.display = 'none';
     document.getElementById('resultScreen').style.display = 'flex';
-    document.getElementById('resultScore').textContent = '✓';
+    document.getElementById('resultScore').textContent = 'Done';
     document.getElementById('resultTitle').textContent = 'Test Submitted!';
     document.getElementById('resultSub').textContent = 'Your answers have been recorded.';
     document.getElementById('resultStats').innerHTML = '';
@@ -1106,7 +1106,7 @@ async function showResult() {
     });
 
     document.getElementById('resultScore').innerHTML = `${Math.round(scored)}<span>/${total}</span>`;
-    document.getElementById('resultTitle').textContent = pct >= 40 ? '🎉 Congratulations!' : 'Test Completed';
+    document.getElementById('resultTitle').textContent = pct >= 40 ? 'Congratulations!' : 'Test Completed';
     document.getElementById('resultSub').textContent = `You scored ${pct}% in ${examState.test.title}`;
     document.getElementById('resultIcon').className = `result-icon ${pct>=40?'pass':'submitted'}`;
     document.getElementById('resultStats').innerHTML = `
@@ -1121,7 +1121,7 @@ async function showResult() {
   } catch(e) {
     document.getElementById('examBody').style.display = 'none';
     document.getElementById('resultScreen').style.display = 'flex';
-    document.getElementById('resultScore').textContent = '✓';
+    document.getElementById('resultScore').textContent = 'Done';
     document.getElementById('resultTitle').textContent = 'Submitted Successfully';
     document.getElementById('resultSub').textContent = 'Results will be shown when published by your teacher.';
     document.getElementById('resultStats').innerHTML = '';
@@ -1144,18 +1144,9 @@ let allReviewTests = [];
 async function populateReviewSelect() {
   const sel = document.getElementById('reviewTestSelect');
   try {
-    const [avRes, schRes] = await Promise.all([
-      fetch(`${BASE_URL}/student/tests/available`),
-      fetch(`${BASE_URL}/student/tests/scheduled`)
-    ]);
-    const avTests = avRes.ok ? await avRes.json() : [];
-    const schTests = schRes.ok ? await schRes.json() : [];
-    // Combine and deduplicate by id
-    const seen = new Set();
-    allReviewTests = [...(avTests||[]), ...(schTests||[])].filter(t => {
-      if (seen.has(t.id)) return false;
-      seen.add(t.id); return true;
-    });
+    // Tests this student has submitted (also tests whose time is over)
+    const res = await fetch(`${BASE_URL}/student/${currentUser.id}/reviewable-tests`);
+    allReviewTests = res.ok ? ((await res.json()) || []) : [];
     sel.innerHTML = `<option value="">— Choose a completed test —</option>` +
       allReviewTests.map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join('');
   } catch(e) {
@@ -1374,7 +1365,7 @@ initSession();
 fetchPublishedTests();
 fetchNotifications();
 </script>
-<button id="themeBtn" title="Toggle dark mode" onclick="toggleTheme()">🌓</button>
+<button id="themeBtn" title="Toggle dark mode" onclick="toggleTheme()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;margin-right:0"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 <script>
 function toggleTheme(){
   const d=document.documentElement, on=d.getAttribute('data-theme')!=='dark';

@@ -379,6 +379,12 @@ public class StudentController {
         result.setTestId(test.getId());
         result.setStudentId(studentId);
         result.setTotalScore(submission.getTotalScore());
+        // Total marks = sum of question marks (fixes old tests with wrong total)
+        int sumMarks = questions.stream().mapToInt(x -> x.getMarks()).sum();
+        if (sumMarks > 0 && sumMarks != test.getTotalMarks()) {
+            test.setTotalMarks(sumMarks);
+            testRepository.save(test);
+        }
         result.setTotalMarks(test.getTotalMarks());
         result.setQuestions(questionResults);
 

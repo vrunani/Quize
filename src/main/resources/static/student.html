@@ -951,6 +951,7 @@ async function saveCurrentAnswer() {
   let body = {
     submissionId: examState.submissionId,
     testId: examState.test.id,
+    examCode: examState.test.examCode,
     questionNumber: questionNo,
     selectedOption: null,
     textAnswer: null
@@ -966,12 +967,13 @@ async function saveCurrentAnswer() {
     examState.answers[questionNo] = txt;
     body.textAnswer = txt;
   }
-  try {
-    await fetch(`${BASE_URL}/student/answers/save`, {
+    try {
+    const saveRes = await fetch(`${BASE_URL}/student/answers/save`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify(body)
     });
+    if (!saveRes.ok) { showToast((await saveRes.text()) || 'Could not save answer', 'error'); return; }
     const ss = document.getElementById('saveStatus');
     ss.className = 'save-status saved';
     ss.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Saved`;
@@ -1311,8 +1313,9 @@ function closeModal() {
   _modalCb = null;
 }
 document.getElementById('modalConfirmBtn').onclick = function() {
+  const cb = _modalCb;
   closeModal();
-  if (_modalCb) _modalCb();
+  if (cb) cb();
 };
 
 /* ════════════════════════════════════════

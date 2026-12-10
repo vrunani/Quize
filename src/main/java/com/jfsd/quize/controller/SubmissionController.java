@@ -251,51 +251,74 @@ public class SubmissionController {
     @Transactional
     public ResponseEntity<String> gradeAnswer(@PathVariable Long answerId,
                                             @RequestBody GradeAnswerRequest request) {
+        try {
+            if (request == null || request.getMarksAwarded() == null)
+                return ResponseEntity.badRequest().body("Marks are required");
 
-        Optional<Answer> ansOpt = answerRepository.findById(answerId);
-        if (!ansOpt.isPresent())
-            return ResponseEntity.badRequest().body("Answer not found");
+            if (request.getMarksAwarded().signum() < 0)
+                return ResponseEntity.badRequest().body("Marks cannot be negative");
 
-        Answer answer = ansOpt.get();
+            Optional<Answer> ansOpt = answerRepository.findById(answerId);
+            if (!ansOpt.isPresent())
+                return ResponseEntity.badRequest().body("Answer not found");
 
-        // Validate marks against question max
-        Optional<Question> qOpt = questionRepository.findById(
-            new Question.QuestionId(answer.getTestId(), answer.getQuestionNumber()));
+            Answer answer = ansOpt.get();
 
-        if (qOpt.isPresent()) {
-            int maxMarks = qOpt.get().getMarks();
-            if (request.getMarksAwarded().doubleValue() > maxMarks)
-                return ResponseEntity.badRequest()
-                    .body("Marks awarded (" + request.getMarksAwarded() +
-                          ") exceed question max marks (" + maxMarks + ")");
+            Optional<Question> qOpt = questionRepository.findById(
+                new Question.QuestionId(answer.getTestId(), answer.getQuestionNumber()));
+
+            if (qOpt.isPresent()) {
+                int maxMarks = qOpt.get().getMarks();
+                if (request.getMarksAwarded().doubleValue() > maxMarks)
+                    return ResponseEntity.badRequest()
+                        .body("Marks awarded (" + request.getMarksAwarded() +
+                              ") exceed question max marks (" + maxMarks + ")");
+            }
+
+            // Use CHECKED (not MANUAL): old DB check constraint only allows AUTO/PENDING/CHECKED
+            answer.setMarksAwarded(request.getMarksAwarded());
+            answer.setStatus(Answer.AnswerStatus.CHECKED);
+            answer.setCheckedBy(request.getCheckedBy());
+            answer.setCheckedAt(LocalDateTime.now());
+            answerRepository.saveAndFlush(answer);
+
+            // Recalculate total score
+            List<Answer> allAnswers = answerRepository.findBySubmissionId(answer.getSubmissionId());
+            BigDecimal newTotal = allAnswers.stream()
+                .filter(a -> a.getMarksAwarded() != null)
+                .map(Answer::getMarksAwarded)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            Optional<Submission> subOpt = submissionRepository.findById(answer.getSubmissionId());
+            if (subOpt.isPresent()) {
+                Submission sub = subOpt.get();
+                sub.setTotalScore(newTotal);
+
+                // Check if all SUBJECTIVE answers are graded
+                List<Question> questions =
+                    questionRepository.findByTestIdOrderByQuestionNumberAsc(answer.getTestId());
+                Set<Integer> subjectiveNums = new HashSet<>();
+                for (Question q : questions) {
+                    if (q.getQuestionType() == Question.QuestionType.SUBJECTIVE)
+                        subjectiveNums.add(q.getQuestionNumber());
+                }
+                boolean allGraded = allAnswers.stream()
+                    .filter(a -> subjectiveNums.contains(a.getQuestionNumber()))
+                    .allMatch(a -> a.getStatus() == Answer.AnswerStatus.CHECKED
+                                || a.getStatus() == Answer.AnswerStatus.MANUAL);
+
+                if (allGraded && sub.getStatus() == Submission.SubmissionStatus.SUBMITTED)
+                    sub.setStatus(Submission.SubmissionStatus.EVALUATED);
+
+                submissionRepository.save(sub);
+            }
+
+            return ResponseEntity.ok("Answer graded. New total score: " + newTotal);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Grade failed: " + e.getMessage());
         }
-
-        answer.setMarksAwarded(request.getMarksAwarded());
-        answer.setStatus(Answer.AnswerStatus.MANUAL);
-        answer.setCheckedBy(request.getCheckedBy());
-        answer.setCheckedAt(LocalDateTime.now());
-        answerRepository.save(answer);
-
-        // Recalculate and update the submission's total score
-        List<Answer> allAnswers = answerRepository.findBySubmissionId(answer.getSubmissionId());
-        BigDecimal newTotal = allAnswers.stream()
-            .filter(a -> a.getMarksAwarded() != null)
-            .map(Answer::getMarksAwarded)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        submissionRepository.findById(answer.getSubmissionId()).ifPresent(sub -> {
-            sub.setTotalScore(newTotal);
-            // If all subjective answers are now graded, mark as EVALUATED
-            boolean allGraded = allAnswers.stream()
-                .filter(a -> "SUBJECTIVE".equals(
-                    qOpt.map(q -> q.getQuestionType().name()).orElse("")))
-                .allMatch(a -> a.getStatus() == Answer.AnswerStatus.MANUAL
-                            || a.getStatus() == Answer.AnswerStatus.CHECKED);
-            if (allGraded) sub.setStatus(Submission.SubmissionStatus.EVALUATED);
-            submissionRepository.save(sub);
-        });
-
-        return ResponseEntity.ok("Answer graded. New total score: " + newTotal);
     }
 
     // ─────────────────────────────────────────────────────────────

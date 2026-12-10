@@ -411,7 +411,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
       <h2>Enter Exam Code</h2>
       <p>Ask your teacher for the exam code.<br/>Codes are case-insensitive.</p>
       <input class="code-input" id="examCodeInput" placeholder="e.g. JAVA-MID-01" maxlength="30"
-        oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')verifyCode()"/>
+        oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')verifyCode()" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"/>
       <button class="btn-primary" onclick="verifyCode()" style="width:100%;margin-top:18px;padding:13px">Continue →</button>
     </div>
   </div>
@@ -725,7 +725,8 @@ let examState = {
 };
 
 function openExam(examCode) {
-  document.getElementById('examCodeInput').value = examCode || '';
+  document.getElementById('examCodeInput').value = '';
+setTimeout(() => document.getElementById('examCodeInput').focus(), 50);
   document.getElementById('examOverlay').classList.add('open');
   showCodeScreen();
 }

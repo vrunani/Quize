@@ -419,6 +419,21 @@ public class StudentController {
     }
 
     // ─────────────────────────────────────────────────────────────
+    // REVIEWABLE TESTS: every test this student has submitted
+    // (works even after the test end time is over)
+    // GET /student/{studentId}/reviewable-tests
+    // ─────────────────────────────────────────────────────────────
+    @GetMapping("/{studentId}/reviewable-tests")
+    public ResponseEntity<?> getReviewableTests(@PathVariable String studentId) {
+        List<Test> tests = new ArrayList<>();
+        for (Submission s : submissionRepository.findByStudentId(studentId)) {
+            if (s.getStatus() == SubmissionStatus.IN_PROGRESS) continue;
+            testRepository.findById(s.getTestId()).ifPresent(tests::add);
+        }
+        return ResponseEntity.ok(tests);
+    }
+
+    // ─────────────────────────────────────────────────────────────
     // 10. GET NOTIFICATIONS
     // GET /student/{userId}/notifications
     // ─────────────────────────────────────────────────────────────

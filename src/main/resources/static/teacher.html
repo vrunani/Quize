@@ -1284,7 +1284,8 @@ async function loadGrading() {
           <div style="background:#f9f9f9;border-radius:6px;padding:10px;margin-bottom:8px;font-size:13px">
             <b>Student Answer:</b> ${ans.textAnswer || '<i style="color:#aaa">No answer</i>'}
           </div>
-          <div style="display:flex;align-items:center;gap:8px">
+          ${ans.answerId == null ? '<div style="font-size:12px;color:#B45309">Not answered. 0 marks.</div>' : ''}
+          <div style="display:${ans.answerId == null ? 'none' : 'flex'};align-items:center;gap:8px">
             <input type="number" id="marks-${ans.answerId}" 
               placeholder="Marks" min="0" max="${ans.maxMarks}" 
               value="${graded ? ans.marksAwarded : ''}"
@@ -1312,15 +1313,20 @@ async function submitGrade(answerId, maxMarks) {
   if (isNaN(marks) || marks < 0 || marks > maxMarks) {
     showToast(`Enter marks between 0 and ${maxMarks}`, 'error'); return;
   }
+  let teacherId = 'teacher';
+  try {
+    const u = JSON.parse(sessionStorage.getItem('quizely_user') || localStorage.getItem('quizely_user') || '{}');
+    if (u && u.id) teacherId = u.id;
+  } catch (e) {}
   try {
     const res = await fetch(`${BASE_URL}/submissions/grade/${answerId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ marksAwarded: marks, checkedBy: currentUser?.id || 'teacher' })
+      body: JSON.stringify({ marksAwarded: marks, checkedBy: teacherId })
     });
     if (res.ok) { showToast('Grade saved!', 'success'); loadGrading(); }
     else { const t = await res.text(); showToast(t || 'Grade failed', 'error'); }
-  } catch(e) { showToast('Server error.', 'error'); }
+  } catch(e) { console.error(e); showToast('Error: ' + e.message, 'error'); }
 }
 /* ════════════════════════════════════════
    NOTIFICATIONS

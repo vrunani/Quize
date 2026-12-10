@@ -62,6 +62,13 @@ public class TestController {
         if (request.getIsPublished() != null)     test.setIsPublished(request.getIsPublished());
         if (request.getShowResults() != null)     test.setShowResults(request.getShowResults());
 
+        // Keep total marks equal to sum of question marks
+        if (request.getIsPublished() != null || request.getShowResults() != null) {
+            int sum = questionRepository.findByTestIdOrderByQuestionNumberAsc(test.getId())
+                    .stream().mapToInt(q -> q.getMarks()).sum();
+            if (sum > 0) test.setTotalMarks(sum);
+        }
+
         testRepository.save(test);
         return ResponseEntity.ok("Test updated successfully for examCode: " + examCode);
     }
